@@ -10,3 +10,4 @@ data/*.building
 data/raw/
 
 # benchmark outputs are committed once a run is complete
+bench/RESULTS.md

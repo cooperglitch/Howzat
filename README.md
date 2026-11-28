@@ -1,20 +1,9 @@
----
-title: Howzat
-emoji: 🏏
-colorFrom: green
-colorTo: yellow
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Ask cricket questions; an LLM agent writes and runs the SQL
----
-
 # Howzat
 
 **Ask cricket questions in plain English. An LLM agent resolves the players, writes SQL over 3.35 million
 ball-by-ball deliveries, checks its own result, and shows the query behind every answer.**
 
-<!-- LIVE_LINK -->
+**Live demo:** https://howzat-600j.onrender.com  (free hosting: the first visit after idle takes ~1 min to wake up)
 
 > *"Bumrah's economy in IPL death overs since 2022"* · *"How many times has Rashid Khan dismissed Virat
 > Kohli?"* · *"Smriti Mandhana's runs by year in women's T20Is"*

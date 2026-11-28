@@ -49,7 +49,8 @@ h1 { font: 700 clamp(44px, 9vw, 76px)/0.95 var(--serif); margin: 8px 0 6px; lett
 
 .tablewrap { overflow-x: auto; max-height: 380px; margin: 8px 0 6px; border-top: 2px solid var(--ink); }
 table { border-collapse: collapse; width: 100%; font: 14px var(--mono); }
-th { text-align: left; font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase;
+th { text-align: left; } th.num { text-align: right; }
+th { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase;
      color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--ink); position: sticky; top: 0;
      background: var(--sheet); }
 td { padding: 7px 10px; border-bottom: 1px dashed var(--rule); white-space: nowrap; }

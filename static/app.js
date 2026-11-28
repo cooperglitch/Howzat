@@ -12,7 +12,8 @@ function fmt(v) {
 }
 function renderTable(res) {
   if (!res || !res.columns) { $("#table").innerHTML = ""; return; }
-  const head = `<tr>${res.columns.map((c) => `<th>${esc(c.replaceAll("_", " "))}</th>`).join("")}</tr>`;
+  const numeric = res.columns.map((_, i) => res.rows.length > 0 && res.rows.every((r) => r[i] === null || typeof r[i] === "number"));
+  const head = `<tr>${res.columns.map((c, i) => `<th class="${numeric[i] ? "num" : ""}">${esc(c.replaceAll("_", " "))}</th>`).join("")}</tr>`;
   const body = res.rows.slice(0, 200).map((r) =>
     `<tr>${r.map((v) => `<td class="${typeof v === "number" ? "num" : ""}">${esc(fmt(v))}</td>`).join("")}</tr>`).join("");
   $("#table").innerHTML = head + body;

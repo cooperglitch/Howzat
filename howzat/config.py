@@ -18,14 +18,23 @@ def _env(name: str, default: str) -> str:
     return v or default
 
 
+# Any OpenAI-compatible provider. LLM_PROVIDER picks sensible defaults; LLM_API_KEY /
+# LLM_BASE_URL / LLM_MODEL override them individually.
+PROVIDERS = {
+    "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1",
+             "openai/gpt-oss-120b", "openai/gpt-oss-20b"),
+    "gemini": ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/",
+               "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"),
+}
+_P = PROVIDERS[_env("LLM_PROVIDER", "groq")]
+
+
 @dataclass(frozen=True)
 class Settings:
-    # LLM_API_KEY (+ LLM_BASE_URL/LLM_MODEL) overrides the default Groq setup, e.g. to run the
-    # benchmark on Gemini's OpenAI-compatible endpoint.
-    llm_api_key: str = _env("LLM_API_KEY", _env("GROQ_API_KEY", ""))
-    llm_base_url: str = _env("LLM_BASE_URL", "https://api.groq.com/openai/v1")
-    llm_model: str = _env("LLM_MODEL", "openai/gpt-oss-120b")
-    llm_fast_model: str = _env("LLM_FAST_MODEL", "openai/gpt-oss-20b")
+    llm_api_key: str = _env("LLM_API_KEY", _env(_P[0], ""))
+    llm_base_url: str = _env("LLM_BASE_URL", _P[1])
+    llm_model: str = _env("LLM_MODEL", _P[2])
+    llm_fast_model: str = _env("LLM_FAST_MODEL", _P[3])
     db_path: Path = Path(_env("DB_PATH", str(ROOT / "data" / "howzat.db")))
     raw_dir: Path = Path(_env("RAW_DIR", str(ROOT / "data" / "raw")))
     embed_model: str = _env("EMBED_MODEL", "BAAI/bge-small-en-v1.5")

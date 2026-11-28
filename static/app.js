@@ -51,8 +51,13 @@ async function askQ(q) {
   try {
     const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify({ question: q }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || r.statusText);
+    const isJson = (r.headers.get("content-type") || "").includes("application/json");
+    const d = isJson ? await r.json() : null;
+    if (!r.ok || !d) {
+      throw new Error(d?.detail || (r.status >= 500
+        ? "the server is busy or waking up. Please try again in a few seconds."
+        : `request failed (${r.status})`));
+    }
     $("#answer").className = "answer";
     $("#answer").textContent = d.answer;
     $("#assume").textContent = d.assumptions?.length ? "Scope: " + d.assumptions.join(" · ") : "";

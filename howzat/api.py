@@ -88,7 +88,10 @@ def ask_endpoint(body: AskIn):
     except LLMUnavailable as e:
         raise HTTPException(503, str(e))
     if r.error and not r.final:
-        raise HTTPException(502, f"Agent failed: {r.error}")
+        if "quota" in r.error.lower():
+            raise HTTPException(503, "this free demo has used today's AI quota; please try again later.")
+        raise HTTPException(502, "I couldn't find a query that answers that. Try rephrasing, "
+                                 "or name the competition (IPL, T20I, ODI).")
     return {"question": body.question, **(r.final or {}), "result": r.result,
             "trace": r.trace, "seconds": r.seconds, "sql_attempts": r.sql_attempts}
 

@@ -1,7 +1,10 @@
 -- Howzat warehouse: a star schema over Cricsheet ball-by-ball data.
 -- Fact table: deliveries (one row per ball bowled). Dimensions: matches, players, teams.
--- Views (batting_innings, bowling_innings) encode cricket's scoring rules ONCE, so neither
--- the LLM nor a human analyst has to re-derive "balls faced" or "runs conceded" per query.
+-- The v_batting_innings / v_bowling_innings views encode cricket's scoring rules ONCE, so
+-- neither the LLM nor a human analyst re-derives "balls faced" or "runs conceded" per query.
+-- ingest.py materialises them into indexed tables batting_innings / bowling_innings: the views
+-- re-aggregate 3.35M rows per query (4-7 s locally, timeouts on a 0.1-CPU host), while the
+-- tables answer in milliseconds and only change when new matches are loaded.
 
 CREATE TABLE IF NOT EXISTS players (
     player_id   TEXT PRIMARY KEY,     -- Cricsheet registry id (stable across matches)
@@ -81,7 +84,7 @@ CREATE INDEX IF NOT EXISTS ix_matches_comp ON matches (competition, gender, year
 
 -- One row per batter per innings. balls_faced excludes wides (a wide is not a ball faced).
 -- dismissed also catches run-outs at the non-striker's end; 'retired hurt' is not a dismissal.
-CREATE VIEW IF NOT EXISTS batting_innings AS
+CREATE VIEW IF NOT EXISTS v_batting_innings AS
 WITH bat AS (
     SELECT d.match_id, d.innings, d.batter_id AS player_id, d.batting_team AS team,
            d.bowling_team AS opposition,
@@ -106,7 +109,7 @@ FROM bat LEFT JOIN outs
 
 -- One row per bowler per innings. runs_conceded excludes byes and leg-byes (not charged to
 -- the bowler); wickets exclude run outs etc. (bowler_wicket flag).
-CREATE VIEW IF NOT EXISTS bowling_innings AS
+CREATE VIEW IF NOT EXISTS v_bowling_innings AS
 SELECT d.match_id, d.innings, d.bowler_id AS player_id, d.bowling_team AS team,
        d.batting_team AS opposition,
        SUM(d.is_legal_ball)                                   AS legal_balls,

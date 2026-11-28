@@ -151,6 +151,10 @@ def build(raw_dir: Path | None = None, db_path: Path | None = None,
             n_matches += 1
         con.commit()
         log.info("%s loaded (running: %d matches, %d deliveries)", comp, n_matches, n_balls)
+    for name in ("batting_innings", "bowling_innings"):
+        con.execute(f"CREATE TABLE {name} AS SELECT * FROM v_{name}")
+        con.execute(f"CREATE INDEX ix_{name}_player ON {name} (player_id)")
+        con.execute(f"CREATE INDEX ix_{name}_match ON {name} (match_id)")
     con.execute("ANALYZE")
     con.commit()
     con.close()

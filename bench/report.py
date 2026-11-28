@@ -24,9 +24,36 @@ def bootstrap_ci(xs: list[int], n: int = 2000, seed: int = 0) -> tuple[float, fl
 
 
 def main() -> None:
+    sections = []
+    for model_dir in sorted(p for p in RES.iterdir() if p.is_dir()):
+        rows = summarise(model_dir)
+        if rows:
+            sections.append((model_dir.name, rows))
+    if not sections:
+        print("no results yet")
+        return
+    md = ["# Howzat benchmark results\n",
+          "Execution accuracy on the held-out set (50 questions; 95% bootstrap CI). "
+          "See `bench/run.py` for the scoring rules. Each table uses one model throughout.\n"]
+    for model, rows in sections:
+        md += [f"## {model}\n",
+               "| Variant | n | Exec. accuracy | 95% CI | Easy | Medium | Hard | Fixed by self-repair | Avg s | Avg tokens |",
+               "|---|---|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            md.append(f"| {LABEL[r['variant']]} | {r['n']} | **{100 * r['acc']:.0f}%** | "
+                      f"{100 * r['lo']:.0f}-{100 * r['hi']:.0f}% | {100 * r['easy']:.0f}% | "
+                      f"{100 * r['medium']:.0f}% | {100 * r['hard']:.0f}% | {100 * r['repaired']:.0f}% | "
+                      f"{r['sec']:.1f} | {r['tok']:.0f} |")
+        md.append("")
+        chart(model, rows)
+    (ROOT / "bench" / "RESULTS.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+
+
+def summarise(model_dir: Path) -> list[dict]:
     rows = []
     for name in ORDER:
-        f = RES / f"{name}.jsonl"
+        f = model_dir / f"{name}.jsonl"
         if not f.exists():
             continue
         recs = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -42,22 +69,10 @@ def main() -> None:
             "valid_sql": sum(1 for r in recs if r["pred_sql"] and not r["error"]) / len(recs),
             "sec": sum(r["seconds"] for r in recs) / len(recs),
             "tok": sum(r["tokens"] for r in recs) / len(recs)})
-    if not rows:
-        print("no results yet")
-        return
-    md = ["# Howzat benchmark results\n",
-          "Execution accuracy on the held-out set (50 questions; 95% bootstrap CI). "
-          "See `bench/run.py` for the scoring rules.\n",
-          "| Variant | n | Exec. accuracy | 95% CI | Easy | Medium | Hard | Fixed by self-repair | Avg s | Avg tokens |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        md.append(f"| {LABEL[r['variant']]} | {r['n']} | **{100 * r['acc']:.0f}%** | "
-                  f"{100 * r['lo']:.0f}-{100 * r['hi']:.0f}% | {100 * r['easy']:.0f}% | "
-                  f"{100 * r['medium']:.0f}% | {100 * r['hard']:.0f}% | {100 * r['repaired']:.0f}% | "
-                  f"{r['sec']:.1f} | {r['tok']:.0f} |")
-    (ROOT / "bench" / "RESULTS.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print("\n".join(md))
+    return rows
 
+
+def chart(model: str, rows: list[dict]) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -75,10 +90,13 @@ def main() -> None:
     ax.set_xlabel("Execution accuracy (%), 95% bootstrap CI", color="#666666")
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    fig.suptitle("Howzat text-to-SQL: ablation study", x=0.02, ha="left", fontsize=11, fontweight="bold")
+    fig.suptitle(f"Howzat text-to-SQL: ablation study ({model})", x=0.02, ha="left",
+                 fontsize=11, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(RES / "accuracy.png")
-    print("chart ->", RES / "accuracy.png")
+    out = RES / model / "accuracy.png"
+    fig.savefig(out)
+    plt.close(fig)
+    print("chart ->", out)
 
 
 if __name__ == "__main__":

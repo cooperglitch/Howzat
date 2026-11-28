@@ -20,7 +20,9 @@ def _env(name: str, default: str) -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    llm_api_key: str = _env("GROQ_API_KEY", _env("LLM_API_KEY", ""))
+    # LLM_API_KEY (+ LLM_BASE_URL/LLM_MODEL) overrides the default Groq setup, e.g. to run the
+    # benchmark on Gemini's OpenAI-compatible endpoint.
+    llm_api_key: str = _env("LLM_API_KEY", _env("GROQ_API_KEY", ""))
     llm_base_url: str = _env("LLM_BASE_URL", "https://api.groq.com/openai/v1")
     llm_model: str = _env("LLM_MODEL", "openai/gpt-oss-120b")
     llm_fast_model: str = _env("LLM_FAST_MODEL", "openai/gpt-oss-20b")

@@ -18,5 +18,6 @@ RUN useradd -m -u 1000 user && chown -R user /app
 USER user
 
 EXPOSE 7860
-HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"
-CMD ["uvicorn", "howzat.api:app", "--host", "0.0.0.0", "--port", "7860"]
+HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:' + __import__('os').environ.get('PORT', '7860') + '/health')"
+# Render/most hosts inject $PORT; default 7860 for local and HF Spaces.
+CMD ["sh", "-c", "uvicorn howzat.api:app --host 0.0.0.0 --port ${PORT:-7860}"]

@@ -177,9 +177,13 @@ TEST = [
     ("t46", "hard", "venue", "At which venue has Virat Kohli scored the most IPL runs?",
      f"SELECT m.venue, SUM(b.runs) AS runs FROM batting_innings b JOIN matches m ON m.match_id = b.match_id "
      f"WHERE b.player_id = {P('V Kohli')} AND {IPL} GROUP BY m.venue ORDER BY runs DESC LIMIT 1", False),
+    # Corrected after review: win % conventionally excludes no-result matches (the first
+    # version counted them as non-wins). Documented in README.
     ("t47", "hard", "team", "Which team has the best win percentage in men's T20Is, minimum 50 matches?",
      "WITH t AS (SELECT team1 AS team, winner FROM matches WHERE competition = 'T20I' AND gender = 'male' "
-     "UNION ALL SELECT team2, winner FROM matches WHERE competition = 'T20I' AND gender = 'male') "
+     "AND result != 'no result' "
+     "UNION ALL SELECT team2, winner FROM matches WHERE competition = 'T20I' AND gender = 'male' "
+     "AND result != 'no result') "
      "SELECT team, ROUND(100.0 * SUM(winner = team) / COUNT(*), 2) AS win_pct FROM t GROUP BY team "
      "HAVING COUNT(*) >= 50 ORDER BY win_pct DESC LIMIT 1", False),
     ("t48", "hard", "phase", "What percentage of MS Dhoni's IPL runs came in the death overs?",

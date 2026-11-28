@@ -37,7 +37,8 @@ VARIANTS = {
     "baseline":     AgentConfig(use_glossary=False, use_entities=False, n_examples=0, self_repair=False),
     "small_model":  AgentConfig(model=settings.llm_fast_model),
 }
-RESULTS = ROOT / "bench" / "results"
+# One folder per model so results from different providers/models never mix.
+RESULTS = ROOT / "bench" / "results" / settings.llm_model.split("/")[-1]
 
 
 def _norm(v):

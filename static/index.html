@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Howzat · the cricket scorer's desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="paper">
+  <header class="masthead">
+    <div class="kicker">Ball-by-ball · IPL · T20I · ODI · men's &amp; women's</div>
+    <h1>Howzat</h1>
+    <div class="dek">Ask a cricket question the way you'd ask a scorer. Every answer comes with the query behind it.</div>
+    <div class="ticker" id="stats"></div>
+  </header>
+
+  <form id="form" class="ask">
+    <label for="q" class="label">Your question</label>
+    <div class="row">
+      <input id="q" type="text" placeholder="Bumrah's economy in IPL death overs since 2022" autocomplete="off" required>
+      <button id="go" type="submit">Look it up</button>
+    </div>
+  </form>
+  <div class="try"><span class="label">Try</span><span id="chips"></span></div>
+
+  <section id="out" class="out" hidden>
+    <div class="label">Answer</div>
+    <p class="answer" id="answer"></p>
+    <p class="assume" id="assume"></p>
+    <div class="chartbox"><canvas id="chart" aria-label="Result chart"></canvas></div>
+    <div class="label">Scorecard</div>
+    <div class="tablewrap"><table id="table"></table></div>
+    <details>
+      <summary>Show the query <span id="meta"></span></summary>
+      <pre id="sql"></pre>
+    </details>
+  </section>
+
+  <footer class="foot">
+    Data from <a href="https://cricsheet.org" target="_blank" rel="noopener">Cricsheet</a>, refreshed daily.
+    Coverage note: Cricsheet does not publish matches involving Afghanistan.
+    · <a href="https://github.com/" id="src" target="_blank" rel="noopener">Source &amp; benchmark</a>
+  </footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

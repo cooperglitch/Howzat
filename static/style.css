@@ -1,0 +1,67 @@
+/* Howzat: styled after a printed scorecard, not a chat app. */
+:root {
+  --paper: #f5efe1; --sheet: #fbf7ee; --ink: #14342b; --ink2: #5b6b5f; --rule: #d6cdb6;
+  --accent: #b3261e;            /* the red of a cricket ball */
+  --pitch: #1f5c45; --code: #efe7d3;
+  --serif: "Fraunces", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #101814; --sheet: #15201a; --ink: #e9e3d2; --ink2: #9fae9f; --rule: #2c3a31;
+          --accent: #e0574d; --pitch: #5fae8a; --code: #0d1511; }
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 16px/1.55 var(--sans); background: var(--paper); }
+a { color: var(--pitch); text-underline-offset: 3px; }
+.paper { max-width: 900px; margin: 0 auto; padding: 28px 18px 40px; }
+
+.masthead { border-bottom: 3px double var(--ink); padding-bottom: 14px; margin-bottom: 22px; }
+.kicker, .label { font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+h1 { font: 700 clamp(44px, 9vw, 76px)/0.95 var(--serif); margin: 8px 0 6px; letter-spacing: -0.02em; }
+.dek { font: 500 18px/1.4 var(--serif); color: var(--ink2); max-width: 560px; }
+.ticker { margin-top: 12px; font: 13px/1.4 var(--mono); color: var(--ink2); }
+
+.ask .label { display: block; margin-bottom: 8px; }
+.row { display: flex; gap: 0; border: 1.5px solid var(--ink); background: var(--sheet); }
+.row input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+             font: 17px var(--serif); padding: 12px 14px; outline: none; }
+.row button { border: 0; border-left: 1.5px solid var(--ink); background: var(--ink); color: var(--paper);
+              font: 600 13px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+              padding: 0 18px; cursor: pointer; }
+.row button:hover { background: var(--pitch); }
+.row button:disabled { opacity: .6; cursor: progress; }
+.row:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.try { margin: 14px 0 26px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.try .label { margin-right: 2px; }
+.chip { background: none; border: 0; padding: 0; color: var(--pitch); font: 14px var(--sans);
+        text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
+.chip:hover { color: var(--accent); }
+
+.out { background: var(--sheet); border: 1.5px solid var(--ink); padding: 18px 20px 14px;
+       box-shadow: 6px 6px 0 var(--rule); }
+.answer { font: 500 22px/1.4 var(--serif); margin: 8px 0 6px; }
+.answer.err { color: var(--accent); }
+.answer.wait { color: var(--ink2); font-style: italic; }
+.assume { font: 13px/1.5 var(--mono); color: var(--ink2); margin: 0 0 14px; }
+.chartbox { position: relative; height: 280px; margin: 4px 0 18px; }
+
+.tablewrap { overflow-x: auto; max-height: 380px; margin: 8px 0 6px; border-top: 2px solid var(--ink); }
+table { border-collapse: collapse; width: 100%; font: 14px var(--mono); }
+th { text-align: left; font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase;
+     color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--ink); position: sticky; top: 0;
+     background: var(--sheet); }
+td { padding: 7px 10px; border-bottom: 1px dashed var(--rule); white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:first-child td { font-weight: 600; }
+
+details { margin-top: 14px; }
+summary { cursor: pointer; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+#meta { text-transform: none; letter-spacing: 0; font-weight: 400; }
+pre { background: var(--code); border-left: 3px solid var(--pitch); padding: 12px 14px; overflow-x: auto;
+      font: 13px/1.5 var(--mono); margin: 10px 0 0; white-space: pre-wrap; }
+
+.foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--rule); font: 12px/1.6 var(--mono); color: var(--ink2); }
+@media (max-width: 560px) { .row { flex-direction: column; } .row button { border-left: 0; border-top: 1.5px solid var(--ink); padding: 12px; }
+                            .answer { font-size: 19px; } }

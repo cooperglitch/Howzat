@@ -33,7 +33,8 @@ def main() -> None:
         print("no results yet")
         return
     md = ["# Howzat benchmark results\n",
-          "Execution accuracy on the held-out set (50 questions; 95% bootstrap CI). "
+          "Execution accuracy on the held-out set (50 questions; 95% bootstrap CI). Within a table, all "
+          "variants are scored on the same questions (n); questions lost to provider outages are excluded. "
           "See `bench/run.py` for the scoring rules. Each table uses one model throughout.\n"]
     for model, rows in sections:
         md += [f"## {model}\n",
@@ -51,14 +52,21 @@ def main() -> None:
 
 
 def summarise(model_dir: Path) -> list[dict]:
-    rows = []
+    # Paired comparison: score every variant on the same questions, i.e. those that all
+    # variants of this model completed (records lost to provider outages are dropped upstream).
+    runs = {}
     for name in ORDER:
         f = model_dir / f"{name}.jsonl"
-        if not f.exists():
-            continue
-        recs = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
-        if not recs:
-            continue
+        if f.exists():
+            recs = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+            if recs:
+                runs[name] = recs
+    if not runs:
+        return []
+    common = set.intersection(*({r["id"] for r in recs} for recs in runs.values()))
+    rows = []
+    for name, recs in runs.items():
+        recs = [r for r in recs if r["id"] in common]
         acc = [int(r["correct"]) for r in recs]
         lo, hi = bootstrap_ci(acc)
         by_d = {d: [int(r["correct"]) for r in recs if r["difficulty"] == d] for d in ("easy", "medium", "hard")}

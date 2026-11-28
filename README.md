@@ -11,6 +11,8 @@ ball-by-ball deliveries, checks its own result, and shows the query behind every
 Data: every IPL, T20I and ODI match on [Cricsheet](https://cricsheet.org) (men's and women's):
 **10,396 matches, 3,347,728 deliveries, 9,683 players**, rebuilt daily.
 
+![Howzat answering a season-by-season question](docs/desktop.png)
+
 ## Why this is hard (and what Howzat does about it)
 
 | Failure mode of text-to-SQL on domain data | Howzat's fix |
@@ -32,7 +34,44 @@ categories: nicknames, phases, franchise renames, women's cricket, head-to-head,
 multi-step). Metric: **execution accuracy** (Spider/BIRD-style). Few-shot examples come from a separate
 20-question bank; disjointness is asserted in code.
 
-<!-- RESULTS -->
+### Results
+
+| Model | Setup | n | Exec. accuracy | Easy | Medium | Hard |
+|---|---|---|---|---|---|---|
+| gpt-oss-120b (Groq) | full system | 50 | **94%** (47/50) | 100% | 96% | 88% |
+| gemini-3.5-flash-lite | full system | 43* | **91%** | 100% | 89% | 86% |
+| gemini-3.5-flash-lite | − entity linking | 43* | 91% | 100% | 95% | 79% |
+| gemini-3.5-flash-lite | − glossary | 43* | 86% | 100% | 95% | 64% |
+| gemini-3.5-flash-lite | baseline (schema only) | 43* | 81% | 90% | 95% | 57% |
+
+\* Ablations ran on Gemini's free tier. Every variant is scored on the **same** 43 questions:
+the questions that all variants completed. Records lost to provider outages were dropped, not
+counted as wrong. Full tables with bootstrap CIs are in [bench/RESULTS.md](bench/RESULTS.md).
+Charts are in `bench/results/*/accuracy.png`.
+
+**What the ablations say.** On easy and medium questions the extra context barely matters. On
+hard questions it decides the result: schema-only gets 57%, and the full system gets 86%.
+- The glossary (cricket scoring rules, phases, franchise renames) is the largest single
+  contributor.
+- Entity linking adds nothing overall. It still helps on hard questions (79% → 86%), where
+  names are ambiguous ("Rashid Khan" is two players).
+- With n = 43, the confidence intervals overlap. Read these results as directional, not
+  significant.
+- The few-shot and self-repair ablations are pending; the free-tier quota ran out.
+
+**Error analysis (gpt-oss-120b, the 3 misses):**
+- t29 summed `runs_batter` where the question meant team runs (`runs_total`, which includes
+  extras).
+- t43 assumed `team2` always bats second. The toss decides who bats first, so the query has to
+  read the innings order.
+- t48 returned raw counts when the question asked for a percentage.
+
+All three produce valid SQL with the wrong semantics, which is the hard part of text-to-SQL. The
+first two are glossary gaps and can be fixed with one rule each.
+
+**Gold-set honesty.** Writing the benchmark found one bug in the gold SQL itself: t47 counted
+no-result matches. It was corrected before the final runs. Cricsheet has no Afghanistan
+domestic data, so a question about it was replaced instead of marked as unanswerable.
 
 ```bash
 python bench/build_gold.py            # validate gold SQL, write test/example sets
